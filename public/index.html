@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fugaz · mensajes que desaparecen</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#13111A; --frame:#1C1928; --text:#F2EFF7; --muted:#9A93AD;
+    --grad:linear-gradient(135deg,#38BDF8 0%,#0EA5E9 100%);
+    --grad-soft:linear-gradient(135deg,rgba(56,189,248,.14),rgba(14,165,233,.14));
+    --ease:cubic-bezier(0.4,0,0.2,1);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    background:radial-gradient(ellipse at 50% -10%,rgba(56,189,248,.13) 0%,#13111A 58%);
+    font-family:"Inter",sans-serif;color:var(--text);
+    min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px
+  }
+  .phone{
+    width:100%;max-width:380px;height:760px;max-height:92vh;
+    background:var(--frame);border-radius:46px;overflow:hidden;
+    position:relative;display:flex;flex-direction:column;
+    box-shadow:
+      0 40px 80px -20px rgba(14,165,233,.28),
+      0 0 0 1px rgba(56,189,248,.1),
+      inset 0 1px 0 rgba(255,255,255,.06)
+  }
+  header{
+    padding:20px 24px 12px;text-align:center;
+    background:linear-gradient(to bottom,rgba(56,189,248,.06) 0%,transparent 100%);
+    border-bottom:1px solid rgba(255,255,255,.05);flex-shrink:0
+  }
+  .logo{font-family:"Poppins";font-weight:700;font-size:24px;background:var(--grad);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;letter-spacing:-.02em}
+  .tagline{font-size:12px;color:var(--muted);margin-top:2px}
+
+  /* ── Stage ── */
+  .stage{
+    flex:1;position:relative;margin:10px 14px 8px;border-radius:30px;
+    overflow:hidden;background:#0D0B14;
+    display:flex;align-items:center;justify-content:center;
+    box-shadow:inset 0 2px 10px rgba(0,0,0,.45)
+  }
+  video,canvas,#viewImg{width:100%;height:100%;object-fit:cover;display:block}
+  video{transform:scaleX(-1)}
+  #viewImg{position:absolute;inset:0}
+  .caption-overlay{position:absolute;left:0;right:0;bottom:80px;text-align:center;padding:0 16px;font-family:"Poppins";font-weight:600;font-size:20px;color:#fff;text-shadow:0 2px 12px rgba(0,0,0,.65);pointer-events:none;word-break:break-word}
+  .timer-badge{position:absolute;top:14px;right:14px;background:rgba(0,0,0,.5);backdrop-filter:blur(8px);width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:"Poppins";font-weight:700;font-size:18px;border:1px solid rgba(255,255,255,.1)}
+  .info-screen{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:var(--grad-soft);text-align:center;padding:28px}
+  .info-screen .icon{font-size:48px}
+  .info-screen h3{font-family:"Poppins";font-weight:600;font-size:20px}
+  .info-screen p{color:var(--muted);font-size:14px;word-break:break-word;line-height:1.55}
+
+  /* ── Controls ── */
+  .controls{padding:4px 16px 6px;display:flex;flex-direction:column;gap:12px;flex-shrink:0}
+  .timers{display:flex;gap:8px;justify-content:center}
+  .timers button{
+    flex:1;padding:9px 0;
+    border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.03);
+    color:var(--muted);border-radius:999px;
+    font-family:"Inter";font-weight:500;font-size:14px;cursor:pointer;
+    transition:all .22s var(--ease)
+  }
+  .timers button.active{background:var(--grad);color:#fff;border-color:transparent;font-weight:600}
+  .timers button:hover:not(.active){background:rgba(56,189,248,.08);color:var(--text)}
+  .actions{display:flex;align-items:center;justify-content:center;gap:20px;padding:6px 0}
+  .btn-round{
+    width:52px;height:52px;border-radius:50%;border:none;cursor:pointer;
+    background:rgba(255,255,255,.07);color:var(--text);font-size:20px;
+    display:flex;align-items:center;justify-content:center;
+    transition:all .22s var(--ease);box-shadow:0 4px 14px rgba(0,0,0,.25)
+  }
+  .btn-round:hover{background:rgba(255,255,255,.12);transform:translateY(-2px) scale(1.04)}
+  .btn-round:active{transform:scale(.95)}
+  .btn-shutter{
+    width:72px;height:72px;border-radius:50%;cursor:pointer;
+    border:4px solid rgba(255,255,255,.9);background:var(--grad);
+    transition:all .22s var(--ease);
+    box-shadow:0 0 0 2px rgba(56,189,248,.22),0 8px 24px rgba(14,165,233,.42)
+  }
+  .btn-shutter:hover{transform:scale(1.07);box-shadow:0 0 0 4px rgba(56,189,248,.3),0 12px 30px rgba(14,165,233,.55)}
+  .btn-shutter:active{transform:scale(.95)}
+  .btn-wide{
+    width:100%;padding:13px 24px;border:none;border-radius:999px;cursor:pointer;
+    background:var(--grad);color:#fff;font-family:"Poppins";font-weight:600;font-size:15px;
+    transition:all .22s var(--ease);box-shadow:0 4px 16px rgba(14,165,233,.22)
+  }
+  .btn-wide:hover{transform:translateY(-2px);box-shadow:0 10px 28px rgba(14,165,233,.42)}
+  .btn-wide:active{transform:scale(.97)}
+  .btn-ghost{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);color:var(--text);box-shadow:none}
+  .btn-ghost:hover{background:rgba(255,255,255,.09);box-shadow:none;transform:translateY(-1px)}
+  .caption-input{
+    width:100%;padding:12px 18px;border-radius:999px;
+    border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.04);
+    color:var(--text);font-family:"Inter";font-size:15px;
+    transition:border-color .2s ease,box-shadow .2s ease
+  }
+  .caption-input:focus{outline:none;border-color:#38BDF8;box-shadow:0 0 0 3px rgba(56,189,248,.15)}
+  .link-box{
+    width:100%;padding:12px 18px;border-radius:22px;
+    border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.03);
+    color:var(--muted);font-size:13px;word-break:break-all;font-family:"Inter";line-height:1.5
+  }
+  .hint{font-size:12px;color:var(--muted);text-align:center;line-height:1.5}
+
+  /* ── Contacts ── */
+  .contacts-view{
+    flex:1;overflow-y:auto;padding:10px 0 4px;
+    display:flex;flex-direction:column
+  }
+  .contacts-view::-webkit-scrollbar{width:0}
+  .contacts-label{
+    font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;
+    color:var(--muted);padding:4px 24px 14px
+  }
+  .contact-row{
+    display:flex;align-items:center;gap:14px;
+    padding:12px 16px;margin:0 12px 8px;
+    border-radius:26px;background:rgba(255,255,255,.04);
+    border:1px solid rgba(255,255,255,.05);
+    transition:all .22s var(--ease)
+  }
+  .contact-row:hover{background:rgba(56,189,248,.07);border-color:rgba(56,189,248,.18);transform:translateY(-1px)}
+  .avatar{
+    width:46px;height:46px;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+    font-family:"Poppins";font-weight:700;font-size:14px;color:#fff;
+    flex-shrink:0;box-shadow:0 4px 12px rgba(14,165,233,.32)
+  }
+  .contact-name{flex:1;font-weight:500;font-size:15px}
+  .btn-snap{
+    padding:8px 14px;border-radius:999px;border:none;
+    background:var(--grad);color:#fff;
+    font-family:"Poppins";font-weight:600;font-size:12px;
+    cursor:pointer;white-space:nowrap;
+    transition:all .22s var(--ease);box-shadow:0 3px 10px rgba(14,165,233,.28)
+  }
+  .btn-snap:hover{transform:scale(1.06);box-shadow:0 6px 18px rgba(14,165,233,.44)}
+  .btn-snap:active{transform:scale(.95)}
+
+  /* ── Tab bar ── */
+  .tab-bar{
+    display:flex;gap:8px;padding:8px 16px 18px;flex-shrink:0;
+    background:linear-gradient(to top,var(--frame) 75%,transparent);
+    border-top:1px solid rgba(255,255,255,.05)
+  }
+  .tab-btn{
+    flex:1;padding:10px 0;border-radius:999px;border:none;
+    background:transparent;color:var(--muted);
+    font-family:"Poppins";font-weight:600;font-size:13px;cursor:pointer;
+    display:flex;align-items:center;justify-content:center;gap:6px;
+    transition:all .22s var(--ease)
+  }
+  .tab-btn.active{background:rgba(56,189,248,.13);color:#38BDF8}
+  .tab-btn:hover:not(.active){background:rgba(255,255,255,.05);color:var(--text)}
+
+  .hidden{display:none !important}
+</style>
+</head>
+<body>
+
+<div class="phone">
+  <header>
+    <div class="logo">Fugaz</div>
+    <div class="tagline" id="tagline">tómalo, míralo, desaparece ✨</div>
+  </header>
+
+  <!-- ══ PANTALLA CÁMARA / VISOR ══ -->
+  <div class="stage" id="stage">
+    <video id="video" autoplay playsinline></video>
+    <canvas id="canvas" class="hidden"></canvas>
+    <img id="viewImg" class="hidden" alt="">
+    <div id="captionOverlay" class="caption-overlay"></div>
+    <div id="timerBadge" class="timer-badge hidden"></div>
+    <div id="infoScreen" class="info-screen">
+      <div class="icon" id="infoIcon">💨</div>
+      <h3 id="infoTitle">¡Puf! Desapareció</h3>
+      <p id="infoText">Ese mensaje fugaz ya no existe.</p>
+    </div>
+  </div>
+
+  <div class="controls" id="controlsWrap">
+    <!-- PASO 1: cámara -->
+    <div id="captureControls">
+      <div class="timers">
+        <button data-secs="3">3s</button>
+        <button data-secs="5" class="active">5s</button>
+        <button data-secs="10">10s</button>
+      </div>
+      <div class="actions">
+        <button class="btn-round" id="flipBtn" title="Cambiar cámara">🔄</button>
+        <button class="btn-shutter" id="shutterBtn" title="Tomar foto"></button>
+        <div style="width:52px"></div>
+      </div>
+    </div>
+
+    <!-- PASO 2: escribir y subir -->
+    <div id="previewControls" class="hidden">
+      <input type="text" id="captionInput" class="caption-input" placeholder="Escribe algo..." maxlength="40">
+      <div style="display:flex;gap:10px;margin-top:10px">
+        <button class="btn-wide btn-ghost" id="retakeBtn" style="flex:1">Repetir</button>
+        <button class="btn-wide" id="uploadBtn" style="flex:2">Subir →</button>
+      </div>
+    </div>
+
+    <!-- PASO 3: enlace generado -->
+    <div id="linkControls" class="hidden">
+      <p class="hint">Comparte este enlace. Se ve una sola vez:</p>
+      <div class="link-box" id="linkBox" style="margin-top:8px"></div>
+      <div style="display:flex;gap:10px;margin-top:10px">
+        <button class="btn-wide btn-ghost" id="copyBtn" style="flex:1">Copiar</button>
+        <button class="btn-wide" id="openBtn" style="flex:1">Verlo →</button>
+      </div>
+    </div>
+
+    <!-- Botón crear otro (viewer) -->
+    <div id="afterControls" class="hidden">
+      <button class="btn-wide" id="newBtn">Crear un mensaje</button>
+    </div>
+  </div>
+
+  <!-- ══ PANTALLA CONTACTOS ══ -->
+  <div class="contacts-view hidden" id="contactsView">
+    <p class="contacts-label">Tus contactos</p>
+    <div class="contact-row">
+      <div class="avatar" style="background:linear-gradient(135deg,#38BDF8,#0EA5E9)">AG</div>
+      <span class="contact-name">Ana García</span>
+      <button class="btn-snap">Enviar Fugaz</button>
+    </div>
+    <div class="contact-row">
+      <div class="avatar" style="background:linear-gradient(135deg,#06B6D4,#0891B2)">LM</div>
+      <span class="contact-name">Luis Mendoza</span>
+      <button class="btn-snap">Enviar Fugaz</button>
+    </div>
+    <div class="contact-row">
+      <div class="avatar" style="background:linear-gradient(135deg,#67E8F9,#22D3EE)">ST</div>
+      <span class="contact-name">Sofía Torres</span>
+      <button class="btn-snap">Enviar Fugaz</button>
+    </div>
+    <div class="contact-row">
+      <div class="avatar" style="background:linear-gradient(135deg,#0EA5E9,#2563EB)">CR</div>
+      <span class="contact-name">Carlos Ruiz</span>
+      <button class="btn-snap">Enviar Fugaz</button>
+    </div>
+  </div>
+
+  <!-- ══ TAB BAR ══ -->
+  <nav class="tab-bar" id="tabBar">
+    <button class="tab-btn active" id="tabCamera">📷 Cámara</button>
+    <button class="tab-btn" id="tabContacts">👥 Contactos</button>
+  </nav>
+</div>
+
+<script>
+  const $ = (id) => document.getElementById(id);
+  const video = $("video"), canvas = $("canvas"), viewImg = $("viewImg");
+  const captionOverlay = $("captionOverlay"), captionInput = $("captionInput");
+  const timerBadge = $("timerBadge"), infoScreen = $("infoScreen");
+
+  let duracion = 5, usandoFrontal = true, stream = null, imagenBase64 = "";
+
+  const params = new URLSearchParams(location.search);
+  const verId = params.get("ver");
+
+  if (verId) {
+    iniciarVisor(verId);
+  } else {
+    iniciarCamara();
+    configurarTabs();
+  }
+
+  /* ---------- TABS ---------- */
+  function configurarTabs(){
+    $("tabCamera").addEventListener("click", () => mostrarTab("camera"));
+    $("tabContacts").addEventListener("click", () => mostrarTab("contacts"));
+    document.querySelectorAll(".btn-snap").forEach(b => {
+      b.addEventListener("click", () => mostrarTab("camera"));
+    });
+  }
+
+  function mostrarTab(tab){
+    const esCamara = tab === "camera";
+    $("stage").classList.toggle("hidden", !esCamara);
+    $("controlsWrap").classList.toggle("hidden", !esCamara);
+    $("contactsView").classList.toggle("hidden", esCamara);
+    $("tabCamera").classList.toggle("active", esCamara);
+    $("tabContacts").classList.toggle("active", !esCamara);
+    if (esCamara && !stream) iniciarCamara();
+  }
+
+  /* ---------- MODO CÁMARA ---------- */
+  async function iniciarCamara(){
+    if (stream) stream.getTracks().forEach(t => t.stop());
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: usandoFrontal ? "user" : "environment" }
+      });
+      video.srcObject = stream;
+    } catch (err) {
+      alert("No se pudo acceder a la cámara. Dale permiso o ábrelo en HTTPS/localhost.");
+    }
+  }
+
+  document.querySelectorAll(".timers button").forEach(b => {
+    b.addEventListener("click", () => {
+      document.querySelectorAll(".timers button").forEach(x => x.classList.remove("active"));
+      b.classList.add("active");
+      duracion = Number(b.dataset.secs);
+    });
+  });
+
+  $("flipBtn").addEventListener("click", () => {
+    usandoFrontal = !usandoFrontal;
+    video.style.transform = usandoFrontal ? "scaleX(-1)" : "scaleX(1)";
+    iniciarCamara();
+  });
+
+  $("shutterBtn").addEventListener("click", () => {
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+    const ctx = canvas.getContext("2d");
+    if (usandoFrontal){ ctx.translate(canvas.width, 0); ctx.scale(-1, 1); }
+    ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+    imagenBase64 = canvas.toDataURL("image/jpeg", 0.7);
+
+    video.classList.add("hidden");
+    canvas.classList.remove("hidden");
+    $("captureControls").classList.add("hidden");
+    $("previewControls").classList.remove("hidden");
+    captionInput.focus();
+  });
+
+  captionInput.addEventListener("input", () => captionOverlay.textContent = captionInput.value);
+
+  $("retakeBtn").addEventListener("click", () => {
+    canvas.classList.add("hidden"); video.classList.remove("hidden");
+    $("previewControls").classList.add("hidden"); $("captureControls").classList.remove("hidden");
+    captionOverlay.textContent = ""; captionInput.value = "";
+  });
+
+  $("uploadBtn").addEventListener("click", async () => {
+    try {
+      const res = await fetch("/api/snaps", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ imagen: imagenBase64, caption: captionInput.value, duracion })
+      });
+      const data = await res.json();
+      const url = `${location.origin}/?ver=${data.id}`;
+      $("linkBox").textContent = url;
+      $("openBtn").dataset.url = url;
+      captionOverlay.textContent = "";
+      $("previewControls").classList.add("hidden");
+      $("linkControls").classList.remove("hidden");
+    } catch (e) {
+      alert("No se pudo subir. ¿El servidor está corriendo?");
+    }
+  });
+
+  $("copyBtn").addEventListener("click", () => {
+    navigator.clipboard.writeText($("linkBox").textContent);
+    $("copyBtn").textContent = "¡Copiado!";
+  });
+  $("openBtn").addEventListener("click", (e) => location.href = e.target.dataset.url);
+
+  /* ---------- MODO VISOR ---------- */
+  async function iniciarVisor(id){
+    $("captureControls").classList.add("hidden");
+    $("tabBar").classList.add("hidden");
+    $("tagline").textContent = "viendo un mensaje fugaz...";
+
+    try {
+      const res = await fetch(`/api/snaps/${id}`);
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        mostrarInfo("🙈", "No disponible", data.error || "Este mensaje ya no está.");
+        $("afterControls").classList.remove("hidden");
+        return;
+      }
+      const snap = await res.json();
+
+      viewImg.src = snap.imagen;
+      viewImg.classList.remove("hidden");
+      captionOverlay.textContent = snap.caption;
+
+      let restante = snap.duracion;
+      timerBadge.textContent = restante;
+      timerBadge.classList.remove("hidden");
+
+      const intervalo = setInterval(() => {
+        restante--;
+        timerBadge.textContent = restante;
+        if (restante <= 0){
+          clearInterval(intervalo);
+          viewImg.classList.add("hidden");
+          captionOverlay.textContent = "";
+          timerBadge.classList.add("hidden");
+          mostrarInfo("💨", "¡Puf! Desapareció", "Ya no puedes verlo.");
+          $("afterControls").classList.remove("hidden");
+        }
+      }, 1000);
+
+    } catch (e) {
+      mostrarInfo("⚠️", "Error", "No se pudo conectar con el servidor.");
+      $("afterControls").classList.remove("hidden");
+    }
+  }
+
+  function mostrarInfo(icon, titulo, texto){
+    $("infoIcon").textContent = icon;
+    $("infoTitle").textContent = titulo;
+    $("infoText").textContent = texto;
+    infoScreen.style.display = "flex";
+  }
+
+  $("newBtn").addEventListener("click", () => location.href = location.origin);
+</script>
+</body>
+</html>

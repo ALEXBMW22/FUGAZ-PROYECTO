@@ -1,0 +1,15 @@
+{
+  "name": "fugaz",
+  "version": "1.0.0",
+  "description": "Mensajes que desaparecen — app full-stack con Node.js y Express",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "keywords": ["nodejs", "express", "javascript"],
+  "author": "Freddy Alejandro Berrocal Nolasco",
+  "license": "MIT",
+  "dependencies": {
+    "express": "^4.19.2"
+  }
+}
